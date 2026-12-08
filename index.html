@@ -32,6 +32,10 @@ section h2::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,
 .note{font-size:13px;color:var(--mut);margin:-6px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .card{border-left:5px solid var(--or);background:linear-gradient(160deg,#fffdf7,#fff6e3);border-radius:18px;box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column;border:1px solid #f0e4cc}
+.ph{position:relative;aspect-ratio:4/3;background:linear-gradient(110deg,#f3e6cb 30%,#fbf3e4 50%,#f3e6cb 70%) 0 0/200% 100%;animation:sh 1.6s infinite;display:grid;place-items:center}
+.ph .emo{font-size:54px;opacity:.8}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#f3e6cb}
+@keyframes sh{to{background-position:-200% 0}}
 .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
 .name{font-weight:700;font-size:16px;line-height:1.3;display:flex;gap:8px;align-items:flex-start}.em{font-size:22px;line-height:1.1}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -63,20 +67,42 @@ section h2::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,
 .line .t button{background:none;color:#b3261e;font-size:18px}
 .line .m{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:14px;color:var(--mut)}
 .line .m b{color:var(--ink);font-size:16px}
+
 .df{padding:14px 16px 18px;background:#fff;border-top:1px solid #eadcc3}
 .tot{display:flex;justify-content:space-between;margin-bottom:6px;font-size:15px}
 .tot.g{font-size:21px;font-weight:800;color:var(--brown);margin-bottom:12px}
 .trow{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.trow input{flex:1;padding:11px 14px;border:1.5px solid #e6d6b8;border-radius:12px;font-size:16px}
+.trow input.bad{border-color:#b3261e}
 .wa{width:100%;background:var(--wa);color:#fff;padding:15px;border-radius:14px;font-size:17px;font-weight:800;letter-spacing:.4px}
 .fine{font-size:12px;color:var(--mut);text-align:center;margin-top:8px}
 .ce{text-align:center;color:var(--mut);padding:50px 10px}
 #toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-90px);transition:.3s;z-index:99;padding:12px 18px;border-radius:12px;color:#fff;font-weight:600;max-width:92%;text-align:center;box-shadow:var(--sh)}
 #toast.show{transform:translate(-50%,0)}
 #toast.ok{background:var(--wa)}#toast.err{background:#b3261e}
+
+.pm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.pm label{border:1.5px solid #e6d6b8;border-radius:12px;padding:10px 8px;text-align:center;font-weight:700;font-size:14px;cursor:pointer;background:#fff}
+.pm label small{display:block;font-weight:500;color:var(--mut);font-size:11px;margin-top:2px}
+.pm input{display:none}
+.pm input:checked+span{color:var(--or)}
+.pm label:has(input:checked){border-color:var(--or);background:#fff1e6}
+.pay{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,94%);max-height:94vh;overflow:auto;background:#fff;border-radius:20px;padding:20px;display:none;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.pay.show{display:block}
+.pay h3{font-family:Georgia,serif;color:var(--brown)}
+.pay .amt{font-size:32px;font-weight:800;margin:6px 0}
+.pay #qr{display:flex;justify-content:center;margin:12px 0;min-height:10px}
+.pay .upiapp{display:block;width:100%;background:var(--or);color:#fff;padding:14px;border-radius:12px;font-weight:800;font-size:16px;text-decoration:none;margin-top:8px}
+.pay input{width:100%;padding:11px 14px;border:1.5px solid #e6d6b8;border-radius:12px;font-size:16px;margin-top:10px}
+.pay .cancel{background:none;color:var(--mut);margin-top:10px;font-size:14px}
+#track{position:fixed;top:0;left:0;right:0;z-index:35;display:none;padding:10px 14px;font-weight:700;font-size:14px;text-align:center;color:#fff;align-items:center;justify-content:center;gap:10px}
+#track.new{background:#c77a00}#track.ready{background:var(--wa)}#track.done{background:var(--ink)}
+#track button{background:rgba(255,255,255,.25);color:#fff;border-radius:8px;padding:3px 9px}
 footer{margin:40px 14px 0;border-radius:28px 28px 0 0;text-align:center;color:#f6e7c8;padding:34px 18px 110px;background:radial-gradient(circle at 20% 0%,rgba(242,106,27,.35),transparent 50%),linear-gradient(135deg,#2a211d,#4a1a14);border-top:3px solid var(--gold)}footer h3{font-family:Georgia,serif;font-size:26px;color:#fff;margin-bottom:6px}footer p{font-size:15px;opacity:.9}footer .g{color:var(--gold);font-weight:700;margin:10px 0 4px;letter-spacing:.5px}footer small{display:block;margin-top:12px;opacity:.65;font-size:12px}
 </style>
 </head>
 <body>
+<div id="track"><span id="trackTxt"></span><button id="trackX" aria-label="Hide">✕</button></div>
 <header class="hero">
   <h1>🍔 <b>Delicious</b> Cafeteria 😋</h1>
   <div class="tag">Fresh Taste, Happy Moments!</div>
@@ -97,14 +123,37 @@ footer{margin:40px 14px 0;border-radius:28px 28px 0 0;text-align:center;color:#f
     <div class="trow" id="trow"></div>
     <div class="tot"><span>Total items</span><b id="ti">0</b></div>
     <div class="tot g"><span>Grand Total</span><span id="gt">₹0</span></div>
-    <button class="wa" id="wa">🟢 ORDER ON WHATSAPP</button>
-    <div class="fine">Your order is only placed after you press Send in WhatsApp.</div>
+    <div class="pm" id="pm">
+      <label><input type="radio" name="pay" value="upi" checked><span>📲 Pay Now (UPI)<small>GPay · PhonePe · Paytm</small></span></label>
+      <label><input type="radio" name="pay" value="cash"><span>💵 Pay at Counter<small>Cash / Card</small></span></label>
+    </div>
+    <button class="wa" id="wa">PLACE ORDER</button>
+    <div class="fine">Your order goes straight to the kitchen. Your phone number is never shared.</div>
   </div>
 </aside>
+<div class="pay" id="pay" role="dialog" aria-label="UPI payment">
+  <h3>📲 Pay with UPI</h3>
+  <div class="amt" id="payAmt"></div>
+  <div class="fine" id="payOid"></div>
+  <div id="qr"></div>
+  <a class="upiapp" id="upiLink" href="#">Open UPI App</a>
+  <div class="fine">On desktop? Scan the QR with any UPI app. Pay exactly the amount shown.</div>
+  <input id="utr" inputmode="numeric" maxlength="12" placeholder="UPI Ref / UTR no. (12 digits, optional)">
+  <button class="wa" id="paid" style="margin-top:12px">✅ I HAVE PAID – SEND ORDER</button>
+  <button class="cancel" id="payCancel">Cancel</button>
+</div>
 <div id="toast"></div>
 
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script>
-const WA_NUMBER='919270361499';
+let DB=null;
+try{if(!/^PASTE/.test(FIREBASE_CONFIG.apiKey)){firebase.initializeApp(FIREBASE_CONFIG);DB=firebase.firestore();}}catch(e){console.error(e);}
+const UPI_ID='yourname@upi';          // <-- PUT YOUR REAL UPI ID HERE
+const PAYEE='Delicious Cafeteria';
+// UPI option stays hidden until a real UPI_ID is set above
+if(/yourname@/.test(UPI_ID)){const u=document.querySelector('input[name=pay][value=upi]');u.parentElement.style.display='none';document.querySelector('input[name=pay][value=cash]').checked=true;document.getElementById('pm').style.gridTemplateColumns='1fr';}
 const CH=[['With cheese slice',20]];
 // Menu data: [name, price | [prices per size], {x: extras override}]
 const MENU=[
@@ -133,10 +182,11 @@ const NOTE={Maggie:'Add cheese ₹20 only · Add butter ₹10 only'};
 // ---------- data & state ----------
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const ITEMS={};
 MENU.forEach((c,ci)=>c.i.forEach((r,ri)=>{const id=ci+'-'+ri;ITEMS[id]={id,ci,name:r[0],p:Array.isArray(r[1])?r[1]:[r[1]],v:c.v||[],x:(r[2]&&r[2].x)||c.x};}));
-const sel={};
-const cart=new Map();
+const sel={};            // per-card selected size/extras
+const cart=new Map();    // key -> {id,v,x,q}
 const S=id=>sel[id]||(sel[id]={v:0,x:[]});
 const key=(id,s)=>id+'|'+s.v+'|'+[...s.x].sort((a,b)=>a-b).join(',');
 const unit=(it,s)=>it.p[s.v]+s.x.reduce((a,i)=>a+it.x[i][1],0);
@@ -164,57 +214,4 @@ function card(it,e){return `<article class="card" id="c${it.id}"><div class="bod
 function renderMenu(){
   const q=$('#q').value.trim().toLowerCase();let shown=0;
   $('#menu').innerHTML=MENU.map((c,ci)=>{
-    const its=Object.values(ITEMS).filter(i=>i.ci===ci&&(!q||i.name.toLowerCase().includes(q)||c.n.toLowerCase().includes(q)));
-    shown+=its.length;if(!its.length)return '';
-    return `<section id="s${ci}"><h2>${c.e} ${esc(c.n)}</h2>${NOTE[c.n]?`<div class="note">${NOTE[c.n]}</div>`:''}<div class="grid">${its.map(i=>card(i,c.e)).join('')}</div></section>`;}).join('');
-  $('#none').style.display=shown?'none':'block';
-}
-function refresh(id){const el=document.querySelector('#c'+id+' .ctl');if(el)el.innerHTML=ctl(ITEMS[id]);updateCart();}
-function updateCart(){
-  const {q,t}=totals();
-  $('#bar').classList.toggle('show',q>0);$('#bn').textContent=q+(q===1?' item':' items');$('#bt').textContent='Total ₹'+t;
-  $('#ti').textContent=q;$('#gt').textContent='₹'+t;
-  $('#lines').innerHTML=q?[...cart].map(([k,l])=>{const it=ITEMS[l.id],u=unit(it,l);return `<div class="line"><div class="t"><span>${esc(lineName(it,l))}</span><button data-a="rm" data-k="${k}" aria-label="Remove">🗑</button></div><div class="m"><div class="qty"><button data-a="dec" data-k="${k}">−</button><b>${l.q}</b><button data-a="inc" data-k="${k}">+</button></div><span>₹${u} × ${l.q} = <b>₹${u*l.q}</b></span></div></div>`}).join(''):'<div class="ce">🛒<br>Your cart is empty.<br>Add something delicious!</div>';
-}
-
-// ---------- cart actions ----------
-function change(k,d){const l=cart.get(k);if(!l)return;l.q+=d;if(l.q<=0)cart.delete(k);refresh(l.id);}
-document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
-  if(a==='v'){S(id).v=+b.dataset.i;refresh(id);}
-  else if(a==='add'){const s=S(id),k=key(id,s);cart.set(k,{id,v:s.v,x:[...s.x],q:1});refresh(id);}
-  else if(a==='inc')change(b.dataset.k,1);
-  else if(a==='dec')change(b.dataset.k,-1);
-  else if(a==='rm'){const l=cart.get(b.dataset.k);cart.delete(b.dataset.k);if(l)refresh(l.id);}
-});
-document.addEventListener('change',e=>{const b=e.target;if(b.dataset.a!=='x')return;const s=S(b.dataset.id),i=+b.dataset.i;s.x=b.checked?[...s.x,i]:s.x.filter(v=>v!==i);refresh(b.dataset.id);});
-
-// ---------- drawer, search, nav ----------
-function openCart(){$('#drawer').classList.add('show');$('#shade').classList.add('show');}
-function closeCart(){$('#drawer').classList.remove('show');$('#shade').classList.remove('show');}
-$('#openCart').onclick=openCart;$('#close').onclick=closeCart;$('#shade').onclick=closeCart;
-$('#q').addEventListener('input',renderMenu);
-$('#nav').innerHTML=MENU.map((c,i)=>`<button data-s="${i}">${c.e} ${esc(c.n)}</button>`).join('');
-$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#q').value='';renderMenu();document.getElementById('s'+b.dataset.s).scrollIntoView({behavior:'smooth'});});
-addEventListener('scroll',()=>{let cur=0;MENU.forEach((c,i)=>{const s=document.getElementById('s'+i);if(s&&s.getBoundingClientRect().top<120)cur=i;});document.querySelectorAll('#nav button').forEach((b,i)=>{b.classList.toggle('on',i===cur);});},{passive:true});
-
-// ---------- toast ----------
-let tt;function toast(m,t){const el=$('#toast');el.textContent=m;el.className='show '+t;clearTimeout(tt);tt=setTimeout(()=>el.className='',3800);}
-
-// ---------- WhatsApp order ----------
-$('#wa').onclick=()=>{
-  const {q,t}=totals();
-  if(!q){toast('Your cart is empty. Please add items first.','err');return;}
-  if(!validTable(table)){toast('Table not detected. Please scan the QR code placed on your table.','err');return;}
-  let n=0,msg='NEW FOOD ORDER\n🍔 Delicious Cafeteria\n\nTable Number: '+table+'\n\nORDER DETAILS:\n\n';
-  cart.forEach(l=>{const it=ITEMS[l.id],u=unit(it,l);msg+=(++n)+'. '+lineName(it,l)+' × '+l.q+' = ₹'+(u*l.q)+'\n';});
-  msg+='\nTotal Items: '+q+'\nGrand Total: ₹'+t+'\n\nPlease confirm this order.';
-  const url='https://wa.me/'+WA_NUMBER+'?text='+encodeURIComponent(msg);
-  const w=window.open(url,'_blank');if(!w)location.href=url;
-  toast('WhatsApp opened. Please press Send to place your order.','ok');
-};
-
-showTable();renderMenu();updateCart();
-</script>
-</body>
-</html>
+    const its=Object.values(ITEMS).filter(i=>i.ci===ci&&(!q||i.name.toLowerC
