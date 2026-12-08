@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner – Orders</title>
+<style>
+:root{--cream:#fbf3e4;--ink:#2a211d;--mut:#7a6a5f;--or:#f26a1b;--brown:#4a1a14;--ok:#1faa59;--red:#b3261e}
+*{box-sizing:border-box;margin:0;padding:0}button{font:inherit;cursor:pointer;border:0}
+body{font-family:system-ui,sans-serif;background:var(--cream);color:var(--ink)}
+.top{background:var(--brown);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.top button{background:rgba(255,255,255,.2);color:#fff;padding:6px 12px;border-radius:8px}
+.tabs{display:flex;gap:8px;padding:10px 12px;position:sticky;top:48px;background:var(--cream);z-index:4}
+.tabs button{flex:1;padding:12px 4px;border-radius:12px;background:#fff;border:1.5px solid #e6d6b8;font-weight:700}
+.tabs button.on{background:var(--or);color:#fff;border-color:var(--or)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;padding:4px 12px 30px}
+.o{background:#fff;border-radius:16px;padding:14px;box-shadow:0 4px 14px rgba(0,0,0,.1);border-left:6px solid var(--or)}
+.o.old{border-left-color:var(--red);background:#fff4f2}.o.ready{border-left-color:var(--ok)}.o.done{border-left-color:#aaa;opacity:.85}
+.h{display:flex;justify-content:space-between;align-items:center}.tb{font-size:26px;font-weight:800}
+.m{font-size:12px;color:var(--mut)}.age.old{color:var(--red);font-weight:800}
+ul{margin:10px 0;padding-left:20px;line-height:1.6}
+.pay{display:inline-block;padding:5px 10px;border-radius:99px;font-size:13px;font-weight:700}
+.pay.upi{background:#e3f6ea;color:#0d7a3c}.pay.counter{background:#fff1d6;color:#9a5b00}
+.tot{font-size:20px;font-weight:800;margin:8px 0}
+.act{width:100%;padding:14px;border-radius:12px;font-weight:800;font-size:16px;color:#fff;background:var(--or)}.act.d{background:var(--ok)}
+.empty{text-align:center;color:var(--mut);padding:50px 10px;grid-column:1/-1}
+#login{max-width:340px;margin:12vh auto;padding:20px;background:#fff;border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+#login h2{margin-bottom:12px}#login input{width:100%;padding:12px;margin-bottom:10px;border:1.5px solid #e6d6b8;border-radius:10px;font-size:16px}
+#login button{width:100%;padding:13px;background:var(--or);color:#fff;border-radius:10px;font-weight:800}#err{color:var(--red);font-size:13px;margin-top:8px}
+</style></head><body>
+<div id="login"><h2>🔒 Owner Login</h2><input id="em" type="email" placeholder="Email"><input id="pw" type="password" placeholder="Password"><button id="go">Login</button><div id="err"></div></div>
+<div id="app" style="display:none">
+  <div class="top"><b>🍔 Delicious Cafeteria – Orders</b><button id="out">Logout</button></div>
+  <div class="tabs" id="tabs"><button data-t="new">Pending</button><button data-t="ready">Ready</button><button data-t="done">Done</button></div>
+  <div id="list"></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if(/^PASTE/.test(FIREBASE_CONFIG.apiKey)){$('#err').textContent='Firebase is not set up yet (firebase-config.js).';}
+else{firebase.initializeApp(FIREBASE_CONFIG);}
+let DB,orders=[],tab='new',seen=null,ac=null;
+function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.4,ac.currentTime+d);o.start(ac.currentTime+d);o.stop(ac.currentTime+d+.25);});}catch(e){}}
+$('#go').onclick=()=>{beep();firebase.auth().signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value).catch(()=>$('#err').textContent='Wrong email or password.');};
+$('#out').onclick=()=>firebase.auth().signOut();
+if(firebase.apps.length)firebase.auth().onAuthStateChanged(u=>{
+  $('#login').style.display=u?'none':'block';$('#app').style.display=u?'block':'none';
+  if(u){DB=firebase.firestore();start();try{navigator.wakeLock&&navigator.wakeLock.request('screen');}catch(e){}}
+});
+function start(){
+  DB.collection('liveOrders').orderBy('createdAt','desc').limit(150).onSnapshot(sn=>{
+    orders=sn.docs.map(d=>{const o=d.data();o.createdAt=o.createdAt?o.createdAt.toMillis():Date.now();return o;});
+    const nw=orders.filter(o=>o.status==='new').map(o=>o.oid);
+    if(seen&&nw.some(id=>!seen.has(id)))beep();
+    seen=new Set(nw);render();
+  });
+  setInterval(render,30000);
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;render();}};
+function setS(id,st){DB.collection('liveOrders').doc(id).update({status:st});}
+$('#list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)setS(b.dataset.id,b.dataset.s);};
+function render(){
+  const c=s=>orders.filter(o=>o.status===s).length;
+  document.querySelectorAll('#tabs button').forEach(b=>{const t=b.dataset.t;b.classList.toggle('on',t===tab);b.textContent={new:'Pending',ready:'Ready',done:'Done'}[t]+(t==='done'?'':' ('+c(t)+')');});
+  const L=orders.filter(o=>o.status===tab);
+  const asc=tab==='done'?L:L.slice().reverse(); // pending/ready: oldest first
+  $('#list').innerHTML=asc.length?asc.map(o=>{
+    const mins=Math.floor((Date.now()-o.createdAt)/60000),old=o.status==='new'&&mins>=10,d=new Date(o.createdAt);
+    const when=tab==='done'?d.toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    const pay=o.pay==='upi'?`<span class="pay upi">✅ UPI paid${o.utr?' · Ref '+esc(o.utr):' · verify in UPI app'}</span>`:`<span class="pay counter">💵 Collect ₹${o.total} at counter</span>`;
+    const btn=o.status==='new'?`<button class="act" data-id="${o.oid}" data-s="ready">Mark READY</button>`:o.status==='ready'?`<button class="act d" data-id="${o.oid}" data-s="done">Mark DONE</button>`:'';
+    return `<div class="o ${old?'old':o.status}"><div class="h"><span class="tb">🪑 Table ${o.table}</span><span class="m">${o.oid}<br>${when} · <span class="age ${old?'old':''}">${mins} min${old?' ⚠ OLD':''}</span></span></div><ul>${(o.items||[]).map(i=>`<li>${esc(i.name)} × <b>${i.q}</b></li>`).join('')}</ul><div class="tot">₹${o.total}</div>${pay}<div style="margin-top:10px">${btn}</div></div>`;
+  }).join(''):'<div class="empty">No orders here 🙂</div>';
+}
+</script></body></html>
